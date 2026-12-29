@@ -445,10 +445,7 @@ jobs:
 
       - name: 编译固件
         run: |
-          if ! make -j"$(nproc)"; then
-            echo "::warning::并行编译失败，改用单线程重跑以拿到完整报错"
-            make -j1 V=s
-          fi
+          make -j"$(nproc)" 2>&1 | tee /tmp/build_make.log || { tail -n 80 /tmp/build_make.log; exit 1; }
           ccache -s || true
 
       - name: 汇总产物
