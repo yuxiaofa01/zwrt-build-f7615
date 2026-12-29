@@ -176,13 +176,531 @@ jobs:
           # 取完整历史，版本号 / git describe 才能正确生成（仓库本身只有 20 MB）
           fetch-depth: 0
 
-      - name: 内置 F7615MV30 MT7916 EEPROM
+      - name: 应用 PR#664 L1 recovery 修复 + 内置 F7615MV30 EEPROM
         if: ${{ inputs.device == 'zte_f7615mv30' }}
         run: |
-          mkdir -p package/base-files/files/lib/firmware/mediatek
-          echo 'FnkAAMiYKKMjIMiYKKMjIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT20AAAffBwAAAAQAT2EAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACXpPkC413nEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJbSEwBKAAABVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAApaempaaRAJEAkQCRAJEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEhISAAAAAAAAAAAAAAAAIiIiIjMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJiYoKCYmJiYmJiYmJiYmJiYmJiYmJiYmAAAAAAAAAAAAAAAAJCQkJCIiIiIkJCQkIiIiIiQkJCQiIiIiJCQkJCIiIiIAAAAAAAAAAAAAAAAAAAAAwcHBwcHBAAAAAAAAwIHAgcDAwMDAwMCBwMDAwMDAwcHAgMHAwcDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf39/0dHd3enp9fUBAQkJFRXR0d3d6en19f39CQkVFdHR3d3p6fX1/f0JCRUV0dHd3enp9fX9/QkJFRUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIeAh4CAAIAAjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcAAADIyMjEwsIAyMLEwsDAgoSEyMTCwMCChITCyMTCwMCChISGhsjEwsDAgoSEhobIxMLAwIKEhIaGyMTCwMCChISGhsjEwsDAgoSEhobIxsLAAMjDxMLAgoKGhsjEwsCCgoaGw8jEwsCCgoaGwsjEwsCCgoaGiIjIxMLAgoKGhoiIyMTCwIKChoaIiMjEwsCChIiIjo7IxMLAgoSIiI6OyMTCwIKEiIiOjsjEwsCChIiIjo7ExMLBAMPDw8EAgYODhobDw8PBAIGDg4aGwsLCAIGChISGhoKCgoSFhoiIi4vDw8PBAIGDg4aGw8PDwQCBg4OGhsPDw8EAgYODhoYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALoAAAC6AAAAyQAAAAAAAAEAAAAAAMQAtcWFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAElSVlVVVVUASlJRUVFRUQBKU1VWVlZWAElQTlFRUVEASVFQVFRUVABJUFFRUVFRAElSUVBQUFAASVJRUVFRUQBJUlFUVFRUAElRUFRUVFQASVNSUVFRUQBJU1NSUlJSAElRUFBQUFAASVFSVFRUVABJUlFTU1NTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAISEAACBAIGChISFhoKBgYKEhYWGgQCBgoSEhIUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEG7QbtBu0G7QMXAxMDDwMNAw0DFQMTAw0DDwMLAxcDEQMRAxMDDwMXAxEDEQMTAwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' | base64 -d > package/base-files/files/lib/firmware/mediatek/mt7916_eeprom.bin
+          mkdir -p package/kernel/mt76/patches package/base-files/files/lib/firmware/mediatek
+          cp package/kernel/mt76/Makefile /tmp/mt76.mk.orig
+          sed -i 's/^PKG_RELEASE:=10$/PKG_RELEASE:=11/' package/kernel/mt76/Makefile
+          grep -q '^PKG_RELEASE:=11' package/kernel/mt76/Makefile || cp /tmp/mt76.mk.orig package/kernel/mt76/Makefile
+          cat > package/kernel/mt76/patches/310-mt7915-restart-at-once-after-a-failed-L1-recovery.patch <<'PATCH_EOF'
+          From: ZWRT-Mod <zwrt-mod@users.noreply.github.com>
+          Subject: [PATCH] wifi: mt76: mt7915: restart the chip at once after a failed L1 recovery
+          
+          When the firmware did not answer in an L1 recovery, the driver waited up to 90
+          seconds, cleared the reset flags and went on. The chip was restarted only when
+          the next command timed out.
+          
+          - Wait 5 seconds per state, as the driver of the vendor does, and stop waiting
+            when the firmware reports a crash meanwhile. If a state does not arrive, skip
+            the following ones and start the full reset right away.
+          - The WOE watchdog asks for an L1 recovery when the TX DMA stands still. Keep in
+            mind that it asked: if the firmware did not react within 5 seconds and the DMA
+            still stands, restart the chip instead of asking again.
+          - Station events come without dev->mutex. In an L1 recovery the MCU queue drops
+            their commands and the station was refused. Wait until the recovery is over.
+          - Log start, result and duration of a recovery.
+          
+          ---
+           mt7915/mac.c     | 74 ++++++++++++++++++++++++++++++++++++++--------------
+           mt7915/main.c    | 39 ++++++++++++++++++++++++---
+           mt7915/mt7915.h  |  2 +-
+           mt7915/zte_woe.c | 33 ++++++++++++++++++++++-
+           4 files changed, 123 insertions(+), 25 deletions(-)
+          
+          diff --git a/mt7915/mac.c b/mt7915/mac.c
+          index 5227734..2bf150d 100644
+          --- a/mt7915/mac.c
+          +++ b/mt7915/mac.c
+          @@ -1375,14 +1375,17 @@ void mt7915_update_channel(struct mt76_phy *mphy)
+           static bool
+           mt7915_wait_reset_state(struct mt7915_dev *dev, u32 state)
+           {
+          -	bool ret;
+          -
+          -	ret = wait_event_timeout(dev->reset_wait,
+          -				 (READ_ONCE(dev->recovery.state) & state),
+          -				 MT7915_RESET_TIMEOUT);
+          +	/* recovery.restart: the firmware crashed meanwhile, no answer to come */
+          +	wait_event_timeout(dev->reset_wait,
+          +			   (READ_ONCE(dev->recovery.state) & state) ||
+          +			   READ_ONCE(dev->recovery.restart),
+          +			   MT7915_RESET_TIMEOUT);
+          +	if (READ_ONCE(dev->recovery.state) & state)
+          +		return true;
+           
+          -	WARN(!ret, "Timeout waiting for MCU reset state %x\n", state);
+          -	return ret;
+          +	dev_err(dev->mt76.dev, "no answer in L1 recovery: want 0x%x, have 0x%x\n",
+          +		state, READ_ONCE(dev->recovery.state));
+          +	return false;
+           }
+           
+           static void
+          @@ -1641,9 +1644,11 @@ mt7915_mac_full_reset(struct mt7915_dev *dev)
+           /* system error recovery */
+           void mt7915_mac_reset_work(struct work_struct *work)
+           {
+          +	unsigned long start = jiffies;
+           	struct mt7915_phy *phy2;
+           	struct mt76_phy *ext_phy;
+           	struct mt7915_dev *dev;
+          +	bool recovered = false;
+           	int i;
+           
+           	dev = container_of(work, struct mt7915_dev, reset_work);
+          @@ -1679,6 +1684,9 @@ void mt7915_mac_reset_work(struct work_struct *work)
+           	if (!(READ_ONCE(dev->recovery.state) & MT_MCU_CMD_STOP_DMA))
+           		return;
+           
+          +	dev_info(dev->mt76.dev, "L1 recovery start, state 0x%x\n",
+          +		 READ_ONCE(dev->recovery.state));
+          +
+           	ieee80211_stop_queues(mt76_hw(dev));
+           	if (ext_phy)
+           		ieee80211_stop_queues(ext_phy->hw);
+          @@ -1718,13 +1726,14 @@ void mt7915_mac_reset_work(struct work_struct *work)
+           			idr_init(&dev->mt76.token);
+           
+           			mt76_wr(dev, MT_MCU_INT_EVENT, MT_MCU_INT_EVENT_DMA_INIT);
+          -			mt7915_wait_reset_state(dev, MT_MCU_CMD_RECOVERY_DONE);
+          +			recovered = mt7915_wait_reset_state(dev, MT_MCU_CMD_RECOVERY_DONE);
+           		} else {
+           			mt7915_zte_woe_ser_abort(dev);
+           		}
+           
+           		mt76_wr(dev, MT_MCU_INT_EVENT, MT_MCU_INT_EVENT_RESET_DONE);
+          -		mt7915_wait_reset_state(dev, MT_MCU_CMD_NORMAL_STATE);
+          +		if (recovered)
+          +			recovered = mt7915_wait_reset_state(dev, MT_MCU_CMD_NORMAL_STATE);
+           
+           		if (dev_is_pci(dev->mt76.dev) && dev->hif2)
+           			mt76_wr(dev, MT_PCIE_RECOG_ID,
+          @@ -1740,17 +1749,12 @@ void mt7915_mac_reset_work(struct work_struct *work)
+           			mt7915_zte_woe_ser_exit(dev);
+           	}
+           
+          -	clear_bit(MT76_MCU_RESET, &dev->mphy.state);
+          -	clear_bit(MT76_RESET, &dev->mphy.state);
+          -	if (phy2)
+          -		clear_bit(MT76_RESET, &phy2->mt76->state);
+          -
+          -	if (is_mt7916(&dev->mt76)) {
+          -		mt7915_mcu_set_auto_ba_trigger(dev,
+          -					       mt7915_zte_woe_is_active(dev),
+          -					       mt7915_zte_woe_is_active(dev) ?
+          -					       256U : 0U);
+          -		mt7915_zte_woe_sync_wa_red(dev);
+          +	/* else the full reset below clears them, no command may be sent before */
+          +	if (recovered) {
+          +		clear_bit(MT76_MCU_RESET, &dev->mphy.state);
+          +		clear_bit(MT76_RESET, &dev->mphy.state);
+          +		if (phy2)
+          +			clear_bit(MT76_RESET, &phy2->mt76->state);
+           	}
+           
+           	mt76_for_each_q_rx(&dev->mt76, i) {
+          @@ -1772,6 +1776,31 @@ void mt7915_mac_reset_work(struct work_struct *work)
+           	napi_schedule(&dev->mt76.tx_napi);
+           	local_bh_enable();
+           
+          +	if (!recovered) {
+          +		/*
+          +		 * Restart the chip at once instead of waiting for a command to
+          +		 * time out. After a crash dump_work is queued already.
+          +		 */
+          +		WRITE_ONCE(dev->recovery.restart, true);
+          +		mutex_unlock(&dev->mt76.mutex);
+          +		dev_err(dev->mt76.dev,
+          +			"L1 recovery failed after %u ms, restarting the chip\n",
+          +			jiffies_to_msecs(jiffies - start));
+          +		/* a late interrupt queued it; the dump goes first */
+          +		cancel_work(&dev->reset_work);
+          +		queue_work(dev->mt76.wq, &dev->dump_work);
+          +		return;
+          +	}
+          +
+          +	/* after the RX NAPI: a station event may wait for its answer meanwhile */
+          +	if (is_mt7916(&dev->mt76)) {
+          +		mt7915_mcu_set_auto_ba_trigger(dev,
+          +					       mt7915_zte_woe_is_active(dev),
+          +					       mt7915_zte_woe_is_active(dev) ?
+          +					       256U : 0U);
+          +		mt7915_zte_woe_sync_wa_red(dev);
+          +	}
+          +
+           	ieee80211_wake_queues(mt76_hw(dev));
+           	if (ext_phy)
+           		ieee80211_wake_queues(ext_phy->hw);
+          @@ -1786,6 +1815,9 @@ void mt7915_mac_reset_work(struct work_struct *work)
+           		ieee80211_queue_delayed_work(ext_phy->hw,
+           					     &phy2->mt76->mac_work,
+           					     MT7915_WATCHDOG_TIME);
+          +
+          +	dev_info(dev->mt76.dev, "L1 recovery done in %u ms\n",
+          +		 jiffies_to_msecs(jiffies - start));
+           }
+           
+           /* firmware coredump */
+          @@ -1877,6 +1909,8 @@ void mt7915_reset(struct mt7915_dev *dev)
+           
+           		mt7915_irq_disable(dev, MT_INT_MCU_CMD);
+           		queue_work(dev->mt76.wq, &dev->dump_work);
+          +		/* an L1 recovery that is waiting for the firmware gives up */
+          +		wake_up(&dev->reset_wait);
+           		goto out;
+           	}
+           
+          diff --git a/mt7915/main.c b/mt7915/main.c
+          index 1f92e4f..26bcf24 100644
+          --- a/mt7915/main.c
+          +++ b/mt7915/main.c
+          @@ -395,6 +395,22 @@ out:
+           	return ret;
+           }
+           
+          +/*
+          + * In an L1 recovery the MCU queue drops every command. Station events come
+          + * without dev->mutex, so wait here until it is over. Not for a full reset:
+          + * mac80211 sets up all stations again after that one.
+          + */
+          +static void mt7915_wait_l1_recovery(struct mt7915_dev *dev)
+          +{
+          +	unsigned long end = jiffies + MT7915_RESET_TIMEOUT;
+          +
+          +	while (test_bit(MT76_MCU_RESET, &dev->mphy.state) &&
+          +	       !READ_ONCE(dev->recovery.restart) &&
+          +	       !READ_ONCE(dev->recovery.hw_full_reset) &&
+          +	       time_before(jiffies, end))
+          +		usleep_range(2000, 4000);
+          +}
+          +
+           static int mt7915_set_key(struct ieee80211_hw *hw, enum set_key_cmd cmd,
+           			  struct ieee80211_vif *vif, struct ieee80211_sta *sta,
+           			  struct ieee80211_key_conf *key)
+          @@ -445,6 +461,7 @@ static int mt7915_set_key(struct ieee80211_hw *hw, enum set_key_cmd cmd,
+           		return -EOPNOTSUPP;
+           	}
+           
+          +	mt7915_wait_l1_recovery(dev);
+           	mutex_lock(&dev->mt76.mutex);
+           
+           	if (cmd == SET_KEY && !sta && !mvif->mt76.cipher) {
+          @@ -980,6 +997,22 @@ mt7915_rx_restore_other_sta(struct mt7915_dev *dev, struct mt7915_sta *msta)
+           	}
+           }
+           
+          +static int
+          +mt7915_sta_event_add(struct mt7915_dev *dev, struct ieee80211_vif *vif,
+          +		     struct ieee80211_sta *sta, int conn_state, bool newly)
+          +{
+          +	int ret;
+          +
+          +	mt7915_wait_l1_recovery(dev);
+          +	ret = mt7915_mcu_add_sta(dev, vif, sta, conn_state, newly);
+          +	if (!ret || !test_bit(MT76_MCU_RESET, &dev->mphy.state))
+          +		return ret;
+          +
+          +	/* the recovery began while the command was on its way */
+          +	mt7915_wait_l1_recovery(dev);
+          +	return mt7915_mcu_add_sta(dev, vif, sta, conn_state, newly);
+          +}
+          +
+           int mt7915_mac_sta_event(struct mt76_dev *mdev, struct ieee80211_vif *vif,
+           			 struct ieee80211_sta *sta, enum mt76_sta_event ev)
+           {
+          @@ -991,7 +1024,7 @@ int mt7915_mac_sta_event(struct mt76_dev *mdev, struct ieee80211_vif *vif,
+           
+           	switch (ev) {
+           	case MT76_STA_EVENT_ASSOC:
+          -		ret = mt7915_mcu_add_sta(dev, vif, sta, CONN_STATE_CONNECT, true);
+          +		ret = mt7915_sta_event_add(dev, vif, sta, CONN_STATE_CONNECT, true);
+           		if (ret)
+           			return ret;
+           
+          @@ -1025,7 +1058,7 @@ int mt7915_mac_sta_event(struct mt76_dev *mdev, struct ieee80211_vif *vif,
+           		    (vif->type == NL80211_IFTYPE_AP ||
+           		     vif->type == NL80211_IFTYPE_STATION))
+           			set_bit(MT_WCID_FLAG_HDR_TRANS, &msta->wcid.flags);
+          -		ret = mt7915_mcu_add_sta(dev, vif, sta, CONN_STATE_PORT_SECURE, false);
+          +		ret = mt7915_sta_event_add(dev, vif, sta, CONN_STATE_PORT_SECURE, false);
+           		if (!ret) {
+           			msta->conn_state = CONN_STATE_PORT_SECURE;
+           #ifdef CONFIG_MT7915_ZTE_WOE
+          @@ -1053,7 +1086,7 @@ int mt7915_mac_sta_event(struct mt76_dev *mdev, struct ieee80211_vif *vif,
+           			mt7915_mac_twt_teardown_flow(dev, msta, i);
+           		mutex_unlock(&dev->mt76.mutex);
+           
+          -		mt7915_mcu_add_sta(dev, vif, sta, CONN_STATE_DISCONNECT, false);
+          +		mt7915_sta_event_add(dev, vif, sta, CONN_STATE_DISCONNECT, false);
+           		if (msta->conn_state == CONN_STATE_CONNECT) {
+           			mutex_lock(&dev->mt76.mutex);
+           			mt7915_rx_restore_other_sta(dev, msta);
+          diff --git a/mt7915/mt7915.h b/mt7915/mt7915.h
+          index 350beed..1c68890 100644
+          --- a/mt7915/mt7915.h
+          +++ b/mt7915/mt7915.h
+          @@ -17,7 +17,7 @@
+           					 MT7915_MAX_INTERFACES)
+           
+           #define MT7915_WATCHDOG_TIME		(HZ / 10)
+          -#define MT7915_RESET_TIMEOUT		(30 * HZ)
+          +#define MT7915_RESET_TIMEOUT		(5 * HZ)
+           
+           #define MT7915_TX_RING_SIZE		2048
+           #define MT7915_TX_MCU_RING_SIZE		256
+          diff --git a/mt7915/zte_woe.c b/mt7915/zte_woe.c
+          index dfae064..1ef1fc4 100644
+          --- a/mt7915/zte_woe.c
+          +++ b/mt7915/zte_woe.c
+          @@ -96,6 +96,7 @@ MODULE_PARM_DESC(zte_woe_desync_ms,
+           #define MT7915_ZTE_WOE_STALL_INTV_JIFF	(2 * HZ)
+           #define MT7915_ZTE_WOE_STALL_LIMIT	3U
+           #define MT7915_ZTE_WOE_SER_WIN_JIFF	(60 * HZ)
+          +#define MT7915_ZTE_WOE_SER_REQ_JIFF	(5UL * HZ)
+           #define MT7915_ZTE_WOE_SER_WIN_MAX	2U
+           #define MT7915_ZTE_WOE_LOWMEM_PAGES	(288UL << (20 - PAGE_SHIFT))
+           #define MT7915_ZTE_WOE_SER_READY_LOOPS		500U /* 500 x 100 us = 50 ms */
+          @@ -503,6 +504,7 @@ struct mt7915_zte_woe_ctx {
+           	u32 sta_prev_tx_retries[MT7916_WTBL_SIZE];
+           	u32 sta_prev_tx_failed[MT7916_WTBL_SIZE];
+           	unsigned long ser_win_start;
+          +	unsigned long ser_req_at;	/* L1 request without an answer yet, or 0 */
+           	u8 ser_win_cnt;
+           	u32 ser_total_cnt;
+           	u32 sw_fallback_trips;
+          @@ -2688,7 +2690,7 @@ void mt7915_zte_woe_watchdog(struct mt7915_phy *phy)
+           		    snap.cpu_dmad_rd == b->stall_prev_cpu_rd &&
+           		    snap.tx_free_batches == b->stall_prev_batches) {
+           			if (++b->stall_ticks >= MT7915_ZTE_WOE_STALL_LIMIT) {
+          -				unsigned long rl_flags;
+          +				unsigned long rl_flags, req_at;
+           				u8 next_cnt;
+           				bool trip_fallback;
+           				int ser_ret;
+          @@ -2696,6 +2698,13 @@ void mt7915_zte_woe_watchdog(struct mt7915_phy *phy)
+           				b->stall_ticks = 0;
+           				b->stall_have_prev = false;
+           				spin_lock_irqsave(&ctx->ser_rl_lock, rl_flags);
+          +				req_at = ctx->ser_req_at;
+          +				/* that stall ended without a recovery */
+          +				if (req_at && time_after(now, req_at +
+          +						MT7915_ZTE_WOE_SER_WIN_JIFF))
+          +					req_at = 0;
+          +				if (!req_at)
+          +					ctx->ser_req_at = now ?: 1UL;
+           				if (!ctx->ser_win_start ||
+           				    time_after(now,
+           					       ctx->ser_win_start +
+          @@ -2710,7 +2719,28 @@ void mt7915_zte_woe_watchdog(struct mt7915_phy *phy)
+           				spin_unlock_irqrestore(&ctx->ser_rl_lock,
+           						       rl_flags);
+           
+          +				/*
+          +				 * The recovery is for both bands. ser_enter()
+          +				 * clears ser_req_at when it starts; if the
+          +				 * firmware does not react, ask no second time.
+          +				 */
+          +				if (req_at && time_before(now, req_at +
+          +						MT7915_ZTE_WOE_SER_REQ_JIFF))
+          +					return;
+           				b->tx_stall_ser_resets++;
+          +				if (req_at) {
+          +					dev_err(dev->mt76.dev,
+          +						"WOE%u TX DMA stall goes on, no answer to the L1 SER request: restarting the chip\n",
+          +						band);
+          +					spin_lock_irqsave(&ctx->ser_rl_lock,
+          +							  rl_flags);
+          +					ctx->ser_req_at = 0;
+          +					spin_unlock_irqrestore(&ctx->ser_rl_lock,
+          +							       rl_flags);
+          +					WRITE_ONCE(dev->recovery.restart, true);
+          +					mt7915_reset(dev);
+          +					return;
+          +				}
+           				if (!trip_fallback) {
+           					dev_warn(dev->mt76.dev,
+           						 "WOE%u TX DMA stall (didx=%u wr=%u cpu=%u/%u tok=%u/%u), triggering L1 SER (%u/%u)\n",
+          @@ -6098,6 +6128,7 @@ void mt7915_zte_woe_ser_enter(struct mt7915_dev *dev)
+           		ctx->ser_win_start = now;
+           		ctx->ser_win_cnt = 0;
+           	}
+          +	ctx->ser_req_at = 0;
+           	if (ctx->ser_win_cnt < U8_MAX)
+           		ctx->ser_win_cnt++;
+           	ctx->ser_total_cnt++;
+          PATCH_EOF
+          cat > package/kernel/mt76/patches/311-mt7996-restart-at-once-after-a-failed-L1-recovery.patch <<'PATCH_EOF'
+          From: ZWRT-Mod <zwrt-mod@users.noreply.github.com>
+          Subject: [PATCH] wifi: mt76: mt7996: restart the chip at once after a failed L1 recovery
+          
+          When the firmware did not answer in an L1 recovery, the driver waited up to 90
+          seconds, cleared the reset flags and went on. The chip was restarted only when
+          the next command timed out.
+          
+          Wait 5 seconds per state, as mt7915 does now, and stop waiting when the firmware
+          reports a crash meanwhile. If a state does not arrive, skip the following ones
+          and start the full reset right away. Log start, result and duration.
+          
+          ---
+           mt7996/mac.c    | 60 +++++++++++++++++++++++++++++++++++++++--------------
+           mt7996/mt7996.h |  4 ++--
+           2 files changed, 46 insertions(+), 18 deletions(-)
+          
+          diff --git a/mt7996/mac.c b/mt7996/mac.c
+          index 543ab8a..0b8f867 100644
+          --- a/mt7996/mac.c
+          +++ b/mt7996/mac.c
+          @@ -2284,14 +2284,17 @@ void mt7996_update_channel(struct mt76_phy *mphy)
+           static bool
+           mt7996_wait_reset_state(struct mt7996_dev *dev, u32 state)
+           {
+          -	bool ret;
+          -
+          -	ret = wait_event_timeout(dev->reset_wait,
+          -				 (READ_ONCE(dev->recovery.state) & state),
+          -				 MT7996_RESET_TIMEOUT);
+          +	/* recovery.restart: the firmware crashed meanwhile, no answer to come */
+          +	wait_event_timeout(dev->reset_wait,
+          +			   (READ_ONCE(dev->recovery.state) & state) ||
+          +			   READ_ONCE(dev->recovery.restart),
+          +			   MT7996_RESET_TIMEOUT);
+          +	if (READ_ONCE(dev->recovery.state) & state)
+          +		return true;
+           
+          -	WARN(!ret, "Timeout waiting for MCU reset state %x\n", state);
+          -	return ret;
+          +	dev_err(dev->mt76.dev, "no answer in L1 recovery: want 0x%x, have 0x%x\n",
+          +		state, READ_ONCE(dev->recovery.state));
+          +	return false;
+           }
+           
+           static void
+          @@ -2641,6 +2644,8 @@ void mt7996_mac_reset_work(struct work_struct *work)
+           	struct ieee80211_hw *hw;
+           	struct mt7996_dev *dev;
+           	struct mt7996_phy *phy;
+          +	unsigned long start = jiffies;
+          +	bool recovered = false;
+           	int i;
+           
+           	dev = container_of(work, struct mt7996_dev, reset_work);
+          @@ -2674,8 +2679,8 @@ void mt7996_mac_reset_work(struct work_struct *work)
+           	if (!(READ_ONCE(dev->recovery.state) & MT_MCU_CMD_STOP_DMA))
+           		return;
+           
+          -	dev_info(dev->mt76.dev,"\n%s L1 SER recovery start.",
+          -		 wiphy_name(hw->wiphy));
+          +	dev_info(dev->mt76.dev, "%s L1 SER recovery start, state 0x%x\n",
+          +		 wiphy_name(hw->wiphy), READ_ONCE(dev->recovery.state));
+           
+           	if (mtk_wed_device_active(&dev->mt76.mmio.wed_hif2))
+           		mtk_wed_device_stop(&dev->mt76.mmio.wed_hif2);
+          @@ -2729,13 +2734,14 @@ void mt7996_mac_reset_work(struct work_struct *work)
+           		idr_init(&dev->mt76.token);
+           
+           		mt76_wr(dev, MT_MCU_INT_EVENT, MT_MCU_INT_EVENT_DMA_INIT);
+          -		mt7996_wait_reset_state(dev, MT_MCU_CMD_RECOVERY_DONE);
+          +		recovered = mt7996_wait_reset_state(dev, MT_MCU_CMD_RECOVERY_DONE);
+           	} else {
+           		mt7996_zte_woe_ser_abort(dev);
+           	}
+           
+           	mt76_wr(dev, MT_MCU_INT_EVENT, MT_MCU_INT_EVENT_RESET_DONE);
+          -	mt7996_wait_reset_state(dev, MT_MCU_CMD_NORMAL_STATE);
+          +	if (recovered)
+          +		recovered = mt7996_wait_reset_state(dev, MT_MCU_CMD_NORMAL_STATE);
+           
+           	/* enable DMA Rx/Tx and interrupt */
+           	mt7996_dma_start(dev, false, false);
+          @@ -2763,9 +2769,12 @@ void mt7996_mac_reset_work(struct work_struct *work)
+           
+           	__mt7996_npu_hw_init(dev);
+           
+          -	clear_bit(MT76_MCU_RESET, &dev->mphy.state);
+          -	mt7996_for_each_phy(dev, phy)
+          -		clear_bit(MT76_RESET, &phy->mt76->state);
+          +	/* else the full reset below clears them, no command may be sent before */
+          +	if (recovered) {
+          +		clear_bit(MT76_MCU_RESET, &dev->mphy.state);
+          +		mt7996_for_each_phy(dev, phy)
+          +			clear_bit(MT76_RESET, &phy->mt76->state);
+          +	}
+           
+           	mt76_for_each_q_rx(&dev->mt76, i) {
+           		if (mtk_wed_device_active(&dev->mt76.mmio.wed) &&
+          @@ -2794,6 +2803,22 @@ void mt7996_mac_reset_work(struct work_struct *work)
+           	napi_schedule(&dev->mt76.tx_napi);
+           	local_bh_enable();
+           
+          +	if (!recovered) {
+          +		/*
+          +		 * Restart the chip at once instead of waiting for a command to
+          +		 * time out. After a crash dump_work is queued already.
+          +		 */
+          +		WRITE_ONCE(dev->recovery.restart, true);
+          +		mutex_unlock(&dev->mt76.mutex);
+          +		dev_err(dev->mt76.dev,
+          +			"%s L1 SER recovery failed after %u ms, restarting the chip\n",
+          +			wiphy_name(hw->wiphy), jiffies_to_msecs(jiffies - start));
+          +		/* a late interrupt queued it; the dump goes first */
+          +		cancel_work(&dev->reset_work);
+          +		queue_work(dev->mt76.wq, &dev->dump_work);
+          +		return;
+          +	}
+          +
+           	ieee80211_wake_queues(hw);
+           	mt7996_update_beacons(dev);
+           
+          @@ -2802,8 +2827,9 @@ void mt7996_mac_reset_work(struct work_struct *work)
+           	mt7996_for_each_phy(dev, phy)
+           		ieee80211_queue_delayed_work(hw, &phy->mt76->mac_work,
+           					     MT7996_WATCHDOG_TIME);
+          -	dev_info(dev->mt76.dev,"\n%s L1 SER recovery completed.",
+          -		 wiphy_name(dev->mt76.hw->wiphy));
+          +	dev_info(dev->mt76.dev, "%s L1 SER recovery completed in %u ms\n",
+          +		 wiphy_name(dev->mt76.hw->wiphy),
+          +		 jiffies_to_msecs(jiffies - start));
+           }
+           
+           /* firmware coredump */
+          @@ -2892,6 +2918,8 @@ void mt7996_reset(struct mt7996_dev *dev)
+           
+           		mt7996_irq_disable(dev, MT_INT_MCU_CMD);
+           		queue_work(dev->mt76.wq, &dev->dump_work);
+          +		/* an L1 recovery that is waiting for the firmware gives up */
+          +		wake_up(&dev->reset_wait);
+           		return;
+           	}
+           
+          diff --git a/mt7996/mt7996.h b/mt7996/mt7996.h
+          index 0a8dfa7..dad1a18 100644
+          --- a/mt7996/mt7996.h
+          +++ b/mt7996/mt7996.h
+          @@ -20,7 +20,7 @@
+           					 mt7996_max_interface_num(dev))
+           
+           #define MT7996_WATCHDOG_TIME		(HZ / 10)
+          -#define MT7996_RESET_TIMEOUT		(30 * HZ)
+          +#define MT7996_RESET_TIMEOUT		(5 * HZ)
+           
+           #define MT7996_TX_RING_SIZE		2048
+           #define MT7996_TX_MCU_RING_SIZE		256
+          @@ -512,7 +512,7 @@ struct mt7996_dev {
+           		u32 wm_reset_count;
+           		bool hw_full_reset:1;
+           		bool hw_init_done:1;
+          -		bool restart:1;
+          +		bool restart;	/* no bit field, set in several contexts */
+           	} recovery;
+           
+           	/* protects coredump data */
+          PATCH_EOF
+          echo 'FnkAAAAMQyZgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT20AAAffBwAAAAQAT2EAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACXpPkC413nEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJbSEwBKAAABVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAApaempaaRAJEAkQCRAJEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEhISAAAAAAAAAAAAAAAAIiIiIjMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJiYoKCYmJiYmJiYmJiYmJiYmJiYmJiYmAAAAAAAAAAAAAAAAJCQkJCIiIiIkJCQkIiIiIiQkJCQiIiIiJCQkJCIiIiIAAAAAAAAAAAAAAAAAAAAAwcHBwcHBAAAAAAAAwIHAgcDAwMDAwMCBwMDAwMDAwcHAgMHAwcDAwMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf39/0dHd3enp9fUBAQkJFRXR0d3d6en19f39CQkVFdHR3d3p6fX1/f0JCRUV0dHd3enp9fX9/QkJFRUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIeAh4CAAIAAjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcCNwI3AjcAAADIyMjEwsIAyMLEwsDAgoSEyMTCwMCChITCyMTCwMCChISGhsjEwsDAgoSEhobIxMLAwIKEhIaGyMTCwMCChISGhsjEwsDAgoSEhobIxsLAAMjDxMLAgoKGhsjEwsCCgoaGw8jEwsCCgoaGwsjEwsCCgoaGiIjIxMLAgoKGhoiIyMTCwIKChoaIiMjEwsCChIiIjo7IxMLAgoSIiI6OyMTCwIKEiIiOjsjEwsCChIiIjo7ExMLBAMPDw8EAgYODhobDw8PBAIGDg4aGwsLCAIGChISGhoKCgoSFhoiIi4vDw8PBAIGDg4aGw8PDwQCBg4OGhsPDw8EAgYODhoYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALoAAAC6AAAAyQAAAAAAAAEAAAAAAMQAtcWFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAElSVlVVVVUASlJRUVFRUQBKU1VWVlZWAElQTlFRUVEASVFQVFRUVABJUFFRUVFRAElSUVBQUFAASVJRUVFRUQBJUlFUVFRUAElRUFRUVFQASVNSUVFRUQBJU1NSUlJSAElRUFBQUFAASVFSVFRUVABJUlFTU1NTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAISEAACBAIGChISFhoKBgYKEhYWGgQCBgoSEhIUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEG7QbtBu0G7QMXAxMDDwMNAw0DFQMTAw0DDwMLAxcDEQMRAxMDDwMXAxEDEQMTAwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMZAxkDGQMYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' | base64 -d > package/base-files/files/lib/firmware/mediatek/mt7916_eeprom.bin
           cp package/base-files/files/lib/firmware/mediatek/mt7916_eeprom.bin package/base-files/files/lib/firmware/mt7916_eeprom.bin
-          ls -la package/base-files/files/lib/firmware/mt7916_eeprom.bin package/base-files/files/lib/firmware/mediatek/mt7916_eeprom.bin
+          echo "=== 校验 ==="
+          grep PKG_RELEASE package/kernel/mt76/Makefile
+          ls -la package/kernel/mt76/patches/310-* package/kernel/mt76/patches/311-* package/base-files/files/lib/firmware/mt7916_eeprom.bin
           sha256sum package/base-files/files/lib/firmware/mt7916_eeprom.bin
 
       - name: 清理磁盘并挂载 swap
