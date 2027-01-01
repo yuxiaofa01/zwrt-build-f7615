@@ -581,6 +581,25 @@ jobs:
             echo "::warning::没找到 nft_flow_offload.c，跳过断言放宽"
           fi
 
+          # zte-pon-tools 编译期就要 linux/zte_pon.h，但这个头由 kmod-nnp 的
+          # Build/InstallDev 提供，而 InstallDev 在 world 的镜像阶段才跑，
+          # 单包编译时 staging 里还没有它。先编内核与 nnp，再把 uapi 头补进 staging。
+          echo "=== 预编内核与 nnp，准备 uapi 头 ==="
+          make target/linux/compile -j"$(nproc)" >/tmp/kpre.log 2>&1 || { tail -n 80 /tmp/kpre.log; echo "::error::预编内核失败"; exit 1; }
+          make package/kernel/nnp/compile -j1 >/tmp/nnppre.log 2>&1 || { tail -n 60 /tmp/nnppre.log; echo "::warning::nnp 预编失败，继续"; }
+          stage=$(ls -d staging_dir/target-*/ 2>/dev/null | head -1 || true)
+          if [ -n "${stage:-}" ] && [ -f package/kernel/nnp/src/zte_pon_uapi.h ]; then
+            mkdir -p "$stage/usr/include/linux" "$stage/usr/include/zte"
+            cp -f package/kernel/nnp/src/zte_pon_uapi.h "$stage/usr/include/linux/zte_pon.h"
+            cp -f package/kernel/nnp/src/zte_pon_uapi.h "$stage/usr/include/zte/zte_pon.h"
+            for h in nnp_uapi.h nnp_ext_api.h zx279133-lan.h zx279133-stats.h; do
+              [ -f "package/kernel/nnp/src/$h" ] && cp -f "package/kernel/nnp/src/$h" "$stage/usr/include/zte/$h"
+            done
+            ls -l "$stage/usr/include/linux/zte_pon.h"
+          else
+            echo "::warning::staging 或 nnp 源码缺失，跳过 uapi 头补齐"
+          fi
+
           if ! make -j"$(nproc)" 2>&1 | tee /tmp/build_make.log; then
             echo "::error::make 失败，见下面最后 120 行"
             tail -n 120 /tmp/build_make.log
