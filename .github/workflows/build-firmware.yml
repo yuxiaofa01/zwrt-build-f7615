@@ -72,6 +72,14 @@ on:
           - restore
           - save
           - restore+save
+      debug_only:
+        description: '调试用：只跑指定阶段就退出（target-prepare = 仅应用内核补丁；空 = 正常完整编译）'
+        required: false
+        type: choice
+        default: ''
+        options:
+          - ''
+          - target-prepare
 
 # 同一仓库同一分支同一机型不并发编译，避免抢占 runner 与缓存
 concurrency:
@@ -495,7 +503,16 @@ jobs:
             echo "$broken"
           fi
 
+      # 只应用内核补丁就退出：用来快速验证 target 补丁是否能干净打到当前内核上，
+      # 不用等一整轮编译。
+      - name: 调试：仅应用内核补丁
+        if: inputs.debug_only == 'target-prepare'
+        run: |
+          set -o pipefail
+          make target/linux/prepare V=s 2>&1 | tail -n 250
+
       - name: 编译固件
+        if: inputs.debug_only == ''
         run: |
           # 没有 pipefail 时，`make | tee` 的退出码取 tee 的，make 失败也会被判成功，
           # 于是产物为空却显示绿灯。这里显式打开，失败就真失败。
@@ -505,6 +522,12 @@ jobs:
             tail -n 120 /tmp/build_make.log
             # 并行编译时真正的 gcc 报错常被冲掉，这里把失败的包单独串行重编一次，
             # 完整错误直接打到日志里，省得下一轮再猜。
+            # 内核（target/linux）失败时没有 gcc 细节，单独 V=s 重跑准备阶段最能说明问题
+            if grep -q 'ERROR: target/linux failed' /tmp/build_make.log; then
+              echo "::group::重编 target/linux/prepare（V=s）"
+              make target/linux/prepare V=s 2>&1 | tail -n 200 || true
+              echo "::endgroup::"
+            fi
             mapfile -t failed < <(grep -oE 'ERROR: package/[^ ]+ failed' /tmp/build_make.log \
                                    | awk '{print $2}' | sort -u | head -5)
             if [ "${#failed[@]}" -gt 0 ]; then
