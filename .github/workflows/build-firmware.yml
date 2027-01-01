@@ -86,7 +86,7 @@ jobs:
   build:
     name: ${{ inputs.branch }} / ${{ inputs.device }}
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
 
     steps:
       - name: 解析仓库与分支
@@ -280,12 +280,21 @@ jobs:
           SLUG: ${{ steps.ref.outputs.slug }}
         run: |
           set -uo pipefail
-          tag="buildcache-${DEVICE}-${SLUG}"
-          echo "缓存 tag: ${tag}"
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            echo "::warning::没有 ${tag} 的快照（首次请先用 save 跑一遍），本次按全量编译"
+          # 缓存按机型命名、不绑定分支：同一机型换分支（main/next/master）时，
+          # dl / toolchain / host 三段完全可以复用，能省 1-2 小时。先找当前分支
+          # 的快照，找不到再退回同机型其它分支的最近一份。
+          tag=""
+          for cand in "buildcache-${DEVICE}-${SLUG}" \
+                      "buildcache-${DEVICE}-next" \
+                      "buildcache-${DEVICE}-master" \
+                      "buildcache-${DEVICE}-main"; do
+            if gh release view "$cand" >/dev/null 2>&1; then tag="$cand"; break; fi
+          done
+          if [ -z "$tag" ]; then
+            echo "::warning::没有机型 ${DEVICE} 的快照（首次请先用 save 跑一遍），本次按全量编译"
             exit 0
           fi
+          echo "缓存 tag: ${tag}"
           tmp=$(mktemp -d)
           if ! gh release download "$tag" --pattern 'part-*' --dir "$tmp"; then
             echo "::warning::快照下载失败，本次按全量编译"
@@ -314,7 +323,14 @@ jobs:
           set -euo pipefail
           if [ -n "$(printf '%s' "$EXTRA_FEEDS" | tr -d '[:space:]')" ]; then
             echo "--- 追加 feed ---"
-            printf '%s\n' "$EXTRA_FEEDS" | sed '/^[[:space:]]*$/d' | tee -a feeds.conf.default
+            # scripts/feeds 只读 feeds.conf，只有在它不存在时才回退 feeds.conf.default。
+            # 所以两个文件都要写：OpenWrt 原生树只有 .default，而拿到本仓库来编的
+            # 定制树（如 destan19/zwrt-fcm）带自己的 feeds.conf，只写 .default 会被
+            # 完全忽略，附加 feed（如 PassWall）永远装不上。
+            for f in feeds.conf feeds.conf.default; do
+              [ -f "$f" ] || continue
+              printf '%s\n' "$EXTRA_FEEDS" | sed '/^[[:space:]]*$/d' | tee -a "$f"
+            done
           fi
           ./scripts/feeds update -a
           ./scripts/feeds install -a
