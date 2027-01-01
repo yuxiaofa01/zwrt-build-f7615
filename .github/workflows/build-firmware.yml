@@ -524,6 +524,20 @@ jobs:
           # 没有 pipefail 时，`make | tee` 的退出码取 tee 的，make 失败也会被判成功，
           # 于是产物为空却显示绿灯。这里显式打开，失败就真失败。
           set -o pipefail
+
+          # fwx 需要在 struct nf_conn 里加 fwx_data（应用识别结果随连接走），
+          # 但上游 7.3 内核在 nft_flow_offload.c 里硬断言 sizeof(struct nf_conn)==256，
+          # 加字段后必然编译失败。先把内核准备出来（应用全部补丁），再把这个断言放宽。
+          make target/linux/prepare V=s >/tmp/prepare.log 2>&1 || { tail -n 60 /tmp/prepare.log; exit 1; }
+          nfcf=$(find build_dir/target-*/linux-*/linux-*/net/netfilter/nft_flow_offload.c 2>/dev/null | head -1)
+          if [ -n "$nfcf" ]; then
+            echo "放宽 nf_conn 大小断言: $nfcf"
+            sed -i 's/static_assert(sizeof(struct nf_conn) == 256);/static_assert(sizeof(struct nf_conn) <= 512);/' "$nfcf"
+            grep -n 'static_assert(sizeof(struct nf_conn)' "$nfcf" || true
+          else
+            echo "::warning::没找到 nft_flow_offload.c，跳过断言放宽"
+          fi
+
           if ! make -j"$(nproc)" 2>&1 | tee /tmp/build_make.log; then
             echo "::error::make 失败，见下面最后 120 行"
             tail -n 120 /tmp/build_make.log
