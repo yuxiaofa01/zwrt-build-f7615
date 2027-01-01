@@ -227,6 +227,24 @@ jobs:
           done
           ls -1 package/fcm | head
 
+      # 上游 zte-pon-tools 只在 DEPENDS 里写了 +kmod-nnp（运行期依赖），
+      # 编译期不保证 nnp 的 Build/InstallDev 已经把它导出的 linux/zte_pon.h
+      # 放进 staging_dir，于是 gcc 报 "linux/zte_pon.h: No such file"。
+      # 补一条 PKG_BUILD_DEPENDS，强制先构建 kmod-nnp 再编它。
+      - name: 修正上游构建顺序（zte-pon-tools 依赖 kmod-nnp 的头文件）
+        run: |
+          set -euo pipefail
+          f=package/zte/zte-pon-tools/Makefile
+          if [ ! -f "$f" ]; then echo "::warning::没有 $f，跳过"; exit 0; fi
+          if grep -q '^PKG_BUILD_DEPENDS' "$f"; then
+            echo "已存在 PKG_BUILD_DEPENDS："
+            grep -n '^PKG_BUILD_DEPENDS' "$f"
+          else
+            sed -i '/^include \$(TOPDIR)\/rules.mk/a PKG_BUILD_DEPENDS:=kmod-nnp' "$f"
+            echo "已插入 PKG_BUILD_DEPENDS:"
+            head -6 "$f"
+          fi
+
       - name: 应用 PR#664 L1 recovery 修复 + 内置 F7615MV30 EEPROM
         if: ${{ inputs.device == 'zte_f7615mv30' }}
         run: |
