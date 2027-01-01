@@ -497,7 +497,10 @@ jobs:
 
       - name: 编译固件
         run: |
-          make -j"$(nproc)" 2>&1 | tee /tmp/build_make.log || { tail -n 80 /tmp/build_make.log; exit 1; }
+          # 没有 pipefail 时，`make | tee` 的退出码取 tee 的，make 失败也会被判成功，
+          # 于是产物为空却显示绿灯。这里显式打开，失败就真失败。
+          set -o pipefail
+          make -j"$(nproc)" 2>&1 | tee /tmp/build_make.log || { echo "::error::make 失败，见下面最后 120 行"; tail -n 120 /tmp/build_make.log; exit 1; }
           ccache -s || true
 
       - name: 汇总产物
