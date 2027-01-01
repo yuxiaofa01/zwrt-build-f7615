@@ -75,7 +75,7 @@ on:
 
 # 同一仓库同一分支同一机型不并发编译，避免抢占 runner 与缓存
 concurrency:
-  group: build-${{ inputs.repo }}-${{ inputs.branch }}-${{ inputs.device }}
+  group: build-${{ inputs.repo }}-${{ inputs.branch }}-${{ inputs.device }}-${{ inputs.overlay }}
   cancel-in-progress: false
 
 # 写权限只用于创建 Release；检出源码用不到（跨仓库读公开仓库即可）
@@ -500,7 +500,22 @@ jobs:
           # 没有 pipefail 时，`make | tee` 的退出码取 tee 的，make 失败也会被判成功，
           # 于是产物为空却显示绿灯。这里显式打开，失败就真失败。
           set -o pipefail
-          make -j"$(nproc)" 2>&1 | tee /tmp/build_make.log || { echo "::error::make 失败，见下面最后 120 行"; tail -n 120 /tmp/build_make.log; exit 1; }
+          if ! make -j"$(nproc)" 2>&1 | tee /tmp/build_make.log; then
+            echo "::error::make 失败，见下面最后 120 行"
+            tail -n 120 /tmp/build_make.log
+            # 并行编译时真正的 gcc 报错常被冲掉，这里把失败的包单独串行重编一次，
+            # 完整错误直接打到日志里，省得下一轮再猜。
+            mapfile -t failed < <(grep -oE 'ERROR: package/[^ ]+ failed' /tmp/build_make.log \
+                                   | awk '{print $2}' | sort -u | head -5)
+            if [ "${#failed[@]}" -gt 0 ]; then
+              for p in "${failed[@]}"; do
+                echo "::group::重编 $p（V=s -j1）"
+                make "${p}/compile" V=s -j1 2>&1 | tail -n 150 || true
+                echo "::endgroup::"
+              done
+            fi
+            exit 1
+          fi
           ccache -s || true
 
       - name: 汇总产物
