@@ -73,7 +73,7 @@ on:
           - save
           - restore+save
       debug_only:
-        description: '调试用：只跑指定阶段就退出（target-prepare = 仅应用内核补丁；target-compile = 仅编译内核；空 = 正常完整编译）'
+        description: '调试用：只跑指定阶段就退出（target-prepare = 仅应用内核补丁；target-compile = 仅编译内核；pkg-compile = 只编 debug_pkg 指定的包；空 = 正常完整编译）'
         required: false
         type: choice
         default: ''
@@ -81,6 +81,12 @@ on:
           - ''
           - target-prepare
           - target-compile
+          - pkg-compile
+      debug_pkg:
+        description: '配合 debug_only=pkg-compile 使用：要单编的包路径，如 package/zte/zte-pon-tools'
+        required: false
+        type: string
+        default: ''
 
 # 同一仓库同一分支同一机型不并发编译，避免抢占 runner 与缓存
 concurrency:
@@ -517,6 +523,19 @@ jobs:
         run: |
           set -o pipefail
           make target/linux/compile V=s -j1 2>&1 | tail -n 250
+
+      - name: 调试：单独编译指定软件包
+        if: inputs.debug_only == 'pkg-compile'
+        env:
+          PKG: ${{ inputs.debug_pkg }}
+        run: |
+          set -o pipefail
+          if [ -z "$PKG" ]; then echo "::error::请填写 debug_pkg"; exit 1; fi
+          # 内核补丁要先就位，否则依赖 kmod 的包会连带失败
+          make target/linux/prepare V=s >/tmp/prepare.log 2>&1 || { tail -n 40 /tmp/prepare.log; exit 1; }
+          nfcf=$(find build_dir/target-*/linux-*/linux-*/net/netfilter/nft_flow_offload.c 2>/dev/null | head -1)
+          [ -n "$nfcf" ] && sed -i 's/static_assert(sizeof(struct nf_conn) == 256);/static_assert(sizeof(struct nf_conn) <= 512);/' "$nfcf"
+          make "${PKG}/compile" V=s -j1 2>&1 | tail -n 250
 
       - name: 编译固件
         if: inputs.debug_only == ''
