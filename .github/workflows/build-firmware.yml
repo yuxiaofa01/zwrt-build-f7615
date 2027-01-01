@@ -42,6 +42,11 @@ on:
         required: false
         type: string
         default: ''
+      overlay:
+        description: '叠加定制目录名（本仓库 overlay-<名字>/ 覆盖到源码树，如 fcm；留空不叠加）'
+        required: false
+        type: string
+        default: ''
       with_initramfs:
         description: '同时生成 ramdisk / initramfs-factory.bin'
         required: false
@@ -175,6 +180,37 @@ jobs:
           token: ${{ secrets.SRC_TOKEN || github.token }}
           # 取完整历史，版本号 / git describe 才能正确生成（仓库本身只有 20 MB）
           fetch-depth: 0
+
+      # 定制叠加：把本仓库 overlay-<名字>/ 整个覆盖到刚检出的上游源码树上。
+      # 这样「上游最新源码 + 本地定制」只需要一个输入切换，不必维护一棵分叉大树。
+      - name: 检出定制 overlay（本仓库）
+        if: inputs.overlay != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          path: _self
+
+      - name: 叠加定制 overlay
+        if: inputs.overlay != ''
+        env:
+          OVERLAY: ${{ inputs.overlay }}
+        run: |
+          set -euo pipefail
+          dir="_self/overlay-${OVERLAY}"
+          if [ ! -d "$dir" ]; then
+            echo "::error::本仓库没有 overlay-${OVERLAY} 目录"
+            ls -d _self/overlay-* 2>/dev/null || echo "（一个 overlay 都没有）"
+            exit 1
+          fi
+          rsync -a "$dir"/ ./
+          echo "已把 ${dir} 叠加到源码树，共 $(find "$dir" -type f | wc -l) 个文件："
+          find "$dir" -type f | sed "s#^$dir/##" | head -15
+          echo "..."
+          # 叠加后必须能看到的定制落点，早点失败好过编到一半
+          for p in package/fcm target/linux/zte/profiles/fcm.mk; do
+            [ -e "$p" ] || { echo "::error::叠加后缺少 $p"; exit 1; }
+          done
+          ls -1 package/fcm | head
 
       - name: 应用 PR#664 L1 recovery 修复 + 内置 F7615MV30 EEPROM
         if: ${{ inputs.device == 'zte_f7615mv30' }}
