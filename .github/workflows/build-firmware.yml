@@ -73,13 +73,14 @@ on:
           - save
           - restore+save
       debug_only:
-        description: '调试用：只跑指定阶段就退出（target-prepare = 仅应用内核补丁；空 = 正常完整编译）'
+        description: '调试用：只跑指定阶段就退出（target-prepare = 仅应用内核补丁；target-compile = 仅编译内核；空 = 正常完整编译）'
         required: false
         type: choice
         default: ''
         options:
           - ''
           - target-prepare
+          - target-compile
 
 # 同一仓库同一分支同一机型不并发编译，避免抢占 runner 与缓存
 concurrency:
@@ -511,6 +512,12 @@ jobs:
           set -o pipefail
           make target/linux/prepare V=s 2>&1 | tail -n 250
 
+      - name: 调试：仅编译内核
+        if: inputs.debug_only == 'target-compile'
+        run: |
+          set -o pipefail
+          make target/linux/compile V=s -j1 2>&1 | tail -n 250
+
       - name: 编译固件
         if: inputs.debug_only == ''
         run: |
@@ -542,6 +549,7 @@ jobs:
           ccache -s || true
 
       - name: 汇总产物
+        if: inputs.debug_only == ''
         env:
           PACKAGES: ${{ inputs.packages }}
           REF_SHA: ${{ steps.ref.outputs.sha }}
@@ -592,7 +600,7 @@ jobs:
       # "Unable to reserve cache ... another job may be creating this cache"
       # 的 warning —— 内容已经在了，这次保存纯属白干。用 restore 的输出门控掉。
       - name: 保存编译中间产物缓存
-        if: success() && steps.cache-hosttools.outputs.cache-hit != 'true'
+        if: success() && steps.cache-hosttools.outputs.cache-hit != 'true' && inputs.debug_only == ''
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -602,7 +610,7 @@ jobs:
           key: hosttools-zte-zx279133-${{ hashFiles('tools/**', 'rules.mk') }}
 
       - name: 保存交叉工具链缓存
-        if: success() && steps.cache-toolchain.outputs.cache-hit != 'true'
+        if: success() && steps.cache-toolchain.outputs.cache-hit != 'true' && inputs.debug_only == ''
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -612,7 +620,7 @@ jobs:
           key: toolchain-zte-zx279133-${{ hashFiles('toolchain/**', 'rules.mk', 'include/version.mk') }}
 
       - name: 保存源码包缓存
-        if: success() && steps.cache-dl.outputs.cache-hit != 'true'
+        if: success() && steps.cache-dl.outputs.cache-hit != 'true' && inputs.debug_only == ''
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -624,7 +632,7 @@ jobs:
       # cat 回一条流即可（split -d 的 part-00/01/... 字典序就是原始顺序）。
       # 只保留最新一份：先删同名 tag 再建，避免快照越堆越多。
       - name: 保存编译缓存
-        if: contains(inputs.build_cache, 'save')
+        if: contains(inputs.build_cache, 'save') && inputs.debug_only == ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -660,7 +668,7 @@ jobs:
       - name: 发布到 Release（原始文件，不打包）
         # UI 里 boolean 输入是字符串 'true'/'false'，API 派发时可能是真布尔，
         # 所以判「不是 false」而不是「等于 true」，默认行为才是发布
-        if: github.event.inputs.publish_release != 'false'
+        if: github.event.inputs.publish_release != 'false' && inputs.debug_only == ''
         env:
           GH_TOKEN: ${{ github.token }}
           # gh 不看 GITHUB_REPOSITORY，而是按当前目录的 git remote 推断仓库；这里
@@ -728,7 +736,7 @@ jobs:
       # failure() 是第二种触发条件：Release 发布那一步挂了（权限、网络、API
       # 变更）时，别把已经编好的固件一起丢掉——重新编一次要一小时。
       - name: 上传固件（Artifact，压缩级别 0）
-        if: github.event.inputs.publish_release == 'false' || failure()
+        if: (github.event.inputs.publish_release == 'false' || failure()) && inputs.debug_only == ''
         uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ steps.ref.outputs.repo_slug }}-${{ inputs.device }}-${{ steps.ref.outputs.slug }}-${{ steps.ref.outputs.sha }}
